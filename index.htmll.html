@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Generator</title>
+
+    <style>
+        :root {
+            --bg: #0d1117;
+            --box: #161b22;
+            --text: #ffffff;
+            --button: #238636;
+            --button-hover: #2ea043;
+            --copy-bg: #444;
+            --copy-hover: #666;
+        }
+
+        body.light {
+            --bg: #f2f2f2;
+            --box: #ffffff;
+            --text: #000000;
+            --button: #006eff;
+            --button-hover: #559dff;
+            --copy-bg: #ddd;
+            --copy-hover: #ccc;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            transition: background 0.4s, color 0.4s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: var(--box);
+            padding: 30px;
+            border-radius: 15px;
+            width: 380px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+            animation: fadeIn 0.6s ease-in-out;
+            transition: background 0.4s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        #passwordDisplay {
+            background: #21262d;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 18px;
+            margin-bottom: 15px;
+            word-wrap: break-word;
+            transition: background 0.4s;
+        }
+
+        body.light #passwordDisplay {
+            background: #e6e6e6;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            background: var(--button);
+            border: none;
+            color: white;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: var(--button-hover);
+        }
+
+        .copy-btn {
+            background: var(--copy-bg);
+        }
+        .copy-btn:hover {
+            background: var(--copy-hover);
+        }
+
+        .mode-toggle {
+            background: #555;
+            margin-bottom: 15px;
+        }
+
+        /* Strength Bar */
+        .strength {
+            height: 10px;
+            margin-top: 10px;
+            background: #444;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .strength-bar {
+            height: 100%;
+            width: 0%;
+            background: red;
+            transition: width 0.4s;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <button class="mode-toggle" onclick="toggleMode()">Toggle Dark / Light Mode</button>
+
+    <h2>Password Generator</h2>
+
+    <div id="passwordDisplay"></div>
+
+    <button class="copy-btn" onclick="copyPassword()">Copy Password</button>
+
+    <div class="options">
+        <label>Password Length:
+            <input type="number" id="length" min="6" max="40" value="16">
+        </label>
+        <label><input type="checkbox" id="includeUpper" checked> Uppercase</label>
+        <label><input type="checkbox" id="includeLower" checked> Lowercase</label>
+        <label><input type="checkbox" id="includeNumbers" checked> Numbers</label>
+        <label><input type="checkbox" id="includeSymbols" checked> Symbols</label>
+    </div>
+
+    <div class="strength">
+        <div id="strengthBar" class="strength-bar"></div>
+    </div>
+
+    <button onclick="generatePassword()">Generate New Password</button>
+</div>
+
+<script>
+function toggleMode() {
+    document.body.classList.toggle("light");
+}
+
+function generatePassword() {
+    const length = document.getElementById("length").value;
+    const useUpper = document.getElementById("includeUpper").checked;
+    const useLower = document.getElementById("includeLower").checked;
+    const useNumbers = document.getElementById("includeNumbers").checked;
+    const useSymbols = document.getElementById("includeSymbols").checked;
+
+    const upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const lower = "abcdefghijklmnopqrstuvwxyz";
+    const numbers = "0123456789";
+    const symbols = "!@#$%^&*(){}[]=<>?/";
+
+    let chars = "";
+    if (useUpper) chars += upper;
+    if (useLower) chars += lower;
+    if (useNumbers) chars += numbers;
+    if (useSymbols) chars += symbols;
+
+    if (chars.length === 0) {
+        alert("Please select at least one option");
+        return;
+    }
+
+    let password = "";
+    for (let i = 0; i < length; i++) {
+        password += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+
+    document.getElementById("passwordDisplay").innerText = password;
+    updateStrength(password);
+}
+
+function updateStrength(password) {
+    const bar = document.getElementById("strengthBar");
+    let strength = 0;
+
+    if (password.length >= 12) strength += 25;
+    if (/[A-Z]/.test(password)) strength += 25;
+    if (/[0-9]/.test(password)) strength += 25;
+    if (/[\W]/.test(password)) strength += 25;
+
+    bar.style.width = strength + "%";
+
+    if (strength <= 25) bar.style.background = "red";
+    else if (strength <= 50) bar.style.background = "orange";
+    else if (strength <= 75) bar.style.background = "yellow";
+    else bar.style.background = "lightgreen";
+}
+
+function copyPassword() {
+    const text = document.getElementById("passwordDisplay").innerText;
+    navigator.clipboard.writeText(text);
+    alert("Password copied!");
+}
+
+generatePassword();
+</script>
+
+</body>
+</html>
